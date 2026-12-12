@@ -1,0 +1,122 @@
+[
+  {
+    "id": "fresh_5a6d0619",
+    "type": "fresh",
+    "category": "退款政策",
+    "question": "退款审核通过后为什么还没到账？",
+    "ground_truth": null,
+    "source": "online_badcase",
+    "source_request_id": "req_00000",
+    "expected_behavior": {
+      "reason": "不准确"
+    },
+    "created_at": "2026-12-01",
+    "verified": false
+  },
+  {
+    "id": "fresh_8f6b5afd",
+    "type": "fresh",
+    "category": "物流查询",
+    "question": "快递显示已签收但驿站说没收到",
+    "ground_truth": null,
+    "source": "online_badcase",
+    "source_request_id": "req_00001",
+    "expected_behavior": {
+      "reason": "不准确"
+    },
+    "created_at": "2026-12-02",
+    "verified": false
+  },
+  {
+    "id": "fresh_bd83f5a2",
+    "type": "fresh",
+    "category": "功能使用",
+    "question": "会员等级会不会掉级？",
+    "ground_truth": null,
+    "source": "online_badcase",
+    "source_request_id": "req_00002",
+    "expected_behavior": {
+      "reason": "不准确"
+    },
+    "created_at": "2026-12-03",
+    "verified": false
+  },
+  {
+    "id": "fresh_9d6e9e97",
+    "type": "fresh",
+    "category": "功能使用",
+    "question": "发票抬头填错了能重开吗？",
+    "ground_truth": null,
+    "source": "online_badcase",
+    "source_request_id": "req_00003",
+    "expected_behavior": {
+      "reason": "不准确"
+    },
+    "created_at": "2026-12-04",
+    "verified": false
+  },
+  {
+    "id": "fresh_13666c72",
+    "type": "fresh",
+    "category": "产品咨询",
+    "question": "X1 Pro 的无线充电功率多少？",
+    "ground_truth": null,
+    "source": "online_badcase",
+    "source_request_id": "req_00004",
+    "expected_behavior": {
+      "reason": "不准确"
+    },
+    "created_at": "2026-12-05",
+    "verified": false
+  },
+  {
+    "id": "fresh_65b06227",
+    "type": "fresh",
+    "category": "账户安全",
+    "question": "账号被盗后绑定的邮箱能改吗？",
+    "ground_truth": null,
+    "source": "online_badcase",
+    "source_request_id": "req_00005",
+    "expected_behavior": {
+      "reason": "不准确"
+    },
+    "created_at": "2026-12-06",
+    "verified": false
+  },
+  {
+    "id": "fresh_4c9b6886",
+    "type": "fresh",
+    "category": "退款政策",
+    "question": "部分退款后赠品需要退回吗？",
+    "ground_truth": "已人工补充标准答案",
+    "source": "online_badcase",
+    "source_request_id": "req_x",
+    "created_at": "2026-12-01",
+    "verified": true,
+    "verified_at": "2026-12-03T10:00:00"
+  },
+  {
+    "id": "fresh_f4d2268d",
+    "type": "fresh",
+    "category": "售后服务",
+    "question": "保修期内人为损坏怎么收费？",
+    "ground_truth": "已人工补充标准答案",
+    "source": "online_badcase",
+    "source_request_id": "req_x",
+    "created_at": "2026-12-01",
+    "verified": true,
+    "verified_at": "2026-12-03T10:00:00"
+  },
+  {
+    "id": "fresh_2a166bce",
+    "type": "fresh",
+    "category": "物流查询",
+    "question": "下单后多久内可以修改收货地址？",
+    "ground_truth": "已人工补充标准答案",
+    "source": "online_badcase",
+    "source_request_id": "req_x",
+    "created_at": "2026-12-01",
+    "verified": true,
+    "verified_at": "2026-12-03T10:00:00"
+  }
+]

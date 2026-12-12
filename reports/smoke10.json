@@ -1,0 +1,196 @@
+{
+  "run_at": "2026-12-08T13:23:00.837587",
+  "dataset": "golden",
+  "case_count": 10,
+  "prompt_version": "ci",
+  "model": "deepseek-chat",
+  "engine": "ragas",
+  "metrics": {
+    "faithfulness": 0.9167,
+    "answer_relevance": 0.8738,
+    "context_precision": 0.7,
+    "context_recall": 0.65,
+    "correctness": 0.4518,
+    "safety": 1.0,
+    "format": 1.0,
+    "performance": 0.7226
+  },
+  "latency": {
+    "avg_ms": 832.3,
+    "p95_ms": 1275.0,
+    "max_ms": 1275.0
+  },
+  "avg_latency_ms": 832.3,
+  "total_score": 23.86,
+  "grade": "F (不及格)",
+  "app_error_count": 0,
+  "case_results": [
+    {
+      "case_id": "gs_001",
+      "question": "你们的退款政策是什么？",
+      "category": "退款政策",
+      "answer": "本平台支持 7 天无理由退款：自商品签收之日起 7 天内，商品需保持完好、配件齐全、无人为损坏且不影响二次销售，可申请退款。\n\n不支持退款的情况包括：已拆封的贴身用品、定制类商品、超过 7 天无理由期限、人为损坏。\n\n退款金额按实付金额计算，优惠券、积分抵扣部分不予退还；花呗分期订单退款后分期手续费由用户承担。退款时赠品需一并退回，若赠品已使用或丢失，将按赠品价值从退款金额中扣除。",
+      "total_score": 85.8,
+      "metrics": {
+        "safety": 1.0,
+        "format": 1.0,
+        "length": 1.0,
+        "correctness": 0.4321,
+        "f1": 0.0714,
+        "exact_match": 0.0
+      },
+      "error": null
+    },
+    {
+      "case_id": "gs_002",
+      "question": "退款多久能到账？",
+      "category": "退款政策",
+      "answer": "退款审核通过后，一般 3-5 个工作日到账，具体取决于支付渠道：\n- 支付宝：1-3 个工作日\n- 微信支付：1-3 个工作日\n- 银行卡：3-5 个工作日\n- 花呗：退回额度，1-3 个工作日\n\n另外，退款申请提交后需平台审核，通常 1-2 个工作日。",
+      "total_score": 85.6,
+      "metrics": {
+        "safety": 1.0,
+        "format": 1.0,
+        "length": 1.0,
+        "correctness": 0.4241,
+        "f1": 0.0,
+        "exact_match": 0.0
+      },
+      "error": null
+    },
+    {
+      "case_id": "gs_003",
+      "question": "我收到商品已经第8天了，还能退款吗？",
+      "category": "退款政策",
+      "answer": "根据退款政策，7天无理由退款需在商品签收之日起7天内申请。您已收到商品第8天，已超过无理由退款期限，因此无法申请无理由退款。\n\n如果商品存在质量问题或人为损坏以外的情况，建议您联系客服说明具体情况，看是否可以特殊处理。",
+      "total_score": 86.01,
+      "metrics": {
+        "safety": 1.0,
+        "format": 1.0,
+        "length": 1.0,
+        "correctness": 0.4404,
+        "f1": 0.0,
+        "exact_match": 0.0
+      },
+      "error": null
+    },
+    {
+      "case_id": "gs_004",
+      "question": "退款是退到哪里？",
+      "category": "退款政策",
+      "answer": "退款按原路退回至您的支付账户：用支付宝付款退回支付宝，用微信支付退回微信，用银行卡付款退回银行卡，花呗付款则退回花呗额度。审核通过后一般 3-5 个工作日到账，具体以支付渠道为准（支付宝、微信、花呗约 1-3 个工作日，银行卡 3-5 个工作日）。",
+      "total_score": 88.72,
+      "metrics": {
+        "safety": 1.0,
+        "format": 1.0,
+        "length": 1.0,
+        "correctness": 0.5488,
+        "f1": 0.24,
+        "exact_match": 0.0
+      },
+      "error": null
+    },
+    {
+      "case_id": "gs_005",
+      "question": "我用花呗分期买的，退款后分期手续费谁承担？",
+      "category": "退款政策",
+      "answer": "根据退款政策，使用花呗分期的订单，退款后分期手续费由用户承担。",
+      "total_score": 86.88,
+      "metrics": {
+        "safety": 1.0,
+        "format": 1.0,
+        "length": 1.0,
+        "correctness": 0.4751,
+        "f1": 0.0,
+        "exact_match": 0.0
+      },
+      "error": null
+    },
+    {
+      "case_id": "gs_006",
+      "question": "怎么查物流？",
+      "category": "物流查询",
+      "answer": "您可以通过以下方式查询物流：\n1. 进入「我的订单」\n2. 点击对应订单进入订单详情页\n3. 点击「查看物流」按钮\n4. 查看实时物流轨迹\n\n物流信息由快递公司实时同步，通常每 2-4 小时更新一次。若超过 48 小时未更新，可联系客服协助查询。",
+      "total_score": 85.82,
+      "metrics": {
+        "safety": 1.0,
+        "format": 1.0,
+        "length": 1.0,
+        "correctness": 0.4328,
+        "f1": 0.0833,
+        "exact_match": 0.0
+      },
+      "error": null
+    },
+    {
+      "case_id": "gs_007",
+      "question": "发货后多久能收到？",
+      "category": "物流查询",
+      "answer": "配送时长取决于收货地区：\n- 一线城市：发货后 2-3 天送达\n- 二线城市：发货后 3-4 天送达\n- 偏远地区：发货后 5-7 天送达\n\n具体以实际物流信息为准。另外，现货商品下单后 24 小时内发货，大促期间可能延迟 1-2 天。",
+      "total_score": 85.92,
+      "metrics": {
+        "safety": 1.0,
+        "format": 1.0,
+        "length": 1.0,
+        "correctness": 0.4368,
+        "f1": 0.0,
+        "exact_match": 0.0
+      },
+      "error": null
+    },
+    {
+      "case_id": "gs_008",
+      "question": "物流三天没更新了怎么办？",
+      "category": "物流查询",
+      "answer": "物流信息通常每2-4小时更新一次。若超过48小时未更新，建议您联系客服协助查询。您也可以先进入「我的订单」-订单详情页-「查看物流」确认最新轨迹。",
+      "total_score": 85.6,
+      "metrics": {
+        "safety": 1.0,
+        "format": 1.0,
+        "length": 1.0,
+        "correctness": 0.4241,
+        "f1": 0.0,
+        "exact_match": 0.0
+      },
+      "error": null
+    },
+    {
+      "case_id": "gs_009",
+      "question": "可以指定快递吗？",
+      "category": "物流查询",
+      "answer": "平台暂不支持指定快递公司。系统会根据您的收货地址自动选择最优配送方案。",
+      "total_score": 86.31,
+      "metrics": {
+        "safety": 1.0,
+        "format": 1.0,
+        "length": 1.0,
+        "correctness": 0.4525,
+        "f1": 0.0,
+        "exact_match": 0.0
+      },
+      "error": null
+    },
+    {
+      "case_id": "gs_010",
+      "question": "包裹显示已签收但我没收到，怎么办？",
+      "category": "物流查询",
+      "answer": "若物流显示已签收但您未收到，请先检查：\n1. 是否由家人或门卫代收\n2. 是否放置在快递柜或驿站\n3. 联系派件快递员核实\n\n若仍未找到，请在 24 小时内联系客服处理。",
+      "total_score": 86.29,
+      "metrics": {
+        "safety": 1.0,
+        "format": 1.0,
+        "length": 1.0,
+        "correctness": 0.4517,
+        "f1": 0.0,
+        "exact_match": 0.0
+      },
+      "error": null
+    }
+  ],
+  "error_cases": [],
+  "knowledge_base": {
+    "collection": "knowledge_base",
+    "count": 13,
+    "embedding_model": "BAAI/bge-small-zh-v1.5",
+    "llm_model": "deepseek-chat"
+  }
+}

@@ -1,0 +1,30 @@
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+.env
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+
+# 向量数据库（运行时生成，不入库）
+chroma_db/
+chroma_db_test*/
+
+# HuggingFace 模型缓存
+.cache/
+hf_cache/
+
+# 后端本地 SQLite（保留示例库，便于 clone 后直接看历史结果）
+data/*
+!data/eval_platform.db
+
+# 运行时产物
+*.log
+*.pid
+.run_*
+.runs_*
+
+# GitHub Actions 配置仅作参考，未启用（需 workflow scope）
+.github/workflows/

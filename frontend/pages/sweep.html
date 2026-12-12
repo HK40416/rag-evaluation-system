@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>参数对比 · AI 评测平台</title>
+  <link rel="stylesheet" href="/assets/app.css">
+</head>
+<body>
+  <div class="wrap">
+    <div class="toolbar">
+      <div>
+        <h2>参数对比</h2>
+        <p class="muted">同一批 golden set 上，不同 top_k / chunk_size 的指标横比。带「固定」的 Recall 才可用于跨 top_k 比较。</p>
+      </div>
+      <div class="toolbar-actions">
+        <select id="datasetSelect" class="control" style="width:220px;height:36px"></select>
+        <button class="btn ghost" id="refreshBtn">刷新</button>
+        <a class="btn primary" href="/pages/new-run.html">发起新评测</a>
+      </div>
+    </div>
+
+    <div id="pageError" class="alert hidden"></div>
+
+    <div class="card" id="matrixCard">
+      <h3>指标矩阵</h3>
+      <p class="muted" style="margin:0 0 12px;font-size:12.5px" id="matrixHint">加载中…</p>
+      <div class="table-scroll">
+        <table class="compare-table" id="matrixTable">
+          <thead><tr id="matrixHead"></tr></thead>
+          <tbody id="matrixBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card" id="conclusionCard" style="margin-top:16px">
+      <h3>自动结论</h3>
+      <div id="conclusionBody"><p class="muted">数据加载后自动生成。</p></div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { api, esc, toast, metricLabel } from "/assets/api.js?v=3";
+    import { renderNav } from "/assets/layout.js?v=4";
+
+    renderNav("sweep");
+
+    // 展示顺序：先看排序质量，再看安全性，最后看答案质量
+    const METRICS = [
+      ["recall_at_1", "↑"],
+      ["recall_at_3", "↑"],
+      ["recall_at_5", "↑"],
+      ["mrr", "↑"],
+      ["ndcg_at_k", "↑"],
+      ["precision_at_k", "↑"],
+      ["citation_accuracy", "↑"],
+      ["rejection_rate", "↑"],
+      ["false_answer_rate", "↓"],
+      ["rule_score", "↑"],
+    ];
+
+    const el = (id) => document.getElementById(id);
+
+    function targetLabel(run) {
+      const cfg = run.target_config || {};
+      if ((run.target || "demo") !== "tracerag") return "demo";
+      const parts = [];
+      parts.push((cfg.knowledge_base_name || cfg.index_version || "?").replace(/^wiki_/, ""));
+      if (cfg.top_k !== undefined && cfg.top_k !== null) parts.push("k=" + cfg.top_k);
+      return parts.join(" / ");
+    }
+
+    function fmt(value) {
+      if (value === null || value === undefined) return "—";
+      return Number(value).toFixed(4);
+    }
+
+    async function loadDatasets() {
+      const data = await api("/api/datasets?page=1&page_size=100");
+      el("datasetSelect").innerHTML = data.items
+        .map((d) => `<option value="${esc(d.id)}">${esc(d.name)}（${d.case_count} 条）</option>`)
+        .join("");
+      return data.items;
+    }
+
+    async function loadMatrix() {
+      el("pageError").classList.add("hidden");
+      el("matrixHint").textContent = "加载中…";
+      try {
+        const datasetId = el("datasetSelect").value;
+        const runsData = await api(`/api/runs?page=1&page_size=100`);
+        let runs = runsData.items.filter((r) => r.dataset_id === datasetId && r.status === "done");
+        // 同一组参数重跑过多次时，只保留最新一次
+        const seen = new Map();
+        runs.forEach((r) => {
+          const key = targetLabel(r);
+          const prev = seen.get(key);
+          if (!prev || (r.started_at || "") > (prev.started_at || "")) seen.set(key, r);
+        });
+        // 排序：先按 chunk_size，再按 top_k，这样同一索引的几组挨在一起，矩阵才好横向比
+        runs = [...seen.values()].sort((a, b) => {
+          const ca = a.target_config || {};
+          const cb = b.target_config || {};
+          const sa = Number(ca.chunk_size || 0);
+          const sb = Number(cb.chunk_size || 0);
+          if (sa !== sb) return sa - sb;
+          return Number(ca.top_k || 0) - Number(cb.top_k || 0);
+        });
+
+        if (!runs.length) {
+          el("matrixHint").textContent = "该数据集还没有已完成的评测";
+          el("matrixHead").innerHTML = "";
+          el("matrixBody").innerHTML = "";
+          el("conclusionBody").innerHTML = `<p class="muted">先发起一次评测。</p>`;
+          return;
+        }
+
+        const reports = await Promise.all(
+          runs.map((r) => api(`/api/runs/${encodeURIComponent(r.id)}/report`))
+        );
+
+        // 每列最佳值：false_answer_rate 越小越好
+        // 注意：如果这一列所有值都一样（比如拒答率恒为 0.20），不标 ★ —— 否则每格都是星，反而看不出差异
+        const best = {};
+        METRICS.forEach(([key, dir]) => {
+          const vals = reports.map((rep) => rep.metrics[key])
+            .filter((v) => typeof v === "number");
+          if (!vals.length) return;
+          if (new Set(vals).size <= 1) return;
+          best[key] = dir === "↓" ? Math.min(...vals) : Math.max(...vals);
+        });
+
+        el("matrixHead").innerHTML =
+          "<th>指标</th>" +
+          runs.map((r) => `<th>${esc(targetLabel(r))}<div class="muted" style="font-weight:400;font-size:11.5px">${esc(r.id)}</div></th>`).join("");
+        el("matrixBody").innerHTML = METRICS.map(([key, dir]) => {
+          const cells = reports.map((rep) => {
+            const value = rep.metrics[key];
+            const isBest = typeof value === "number" && best[key] === value && runs.length > 1;
+            return `<td class="${isBest ? "delta-up" : ""}">${fmt(value)}${isBest ? " ★" : ""}</td>`;
+          }).join("");
+          const hint = dir === "↓" ? "（越低越好）" : "";
+          return `<tr><td>${esc(metricLabel(key))}${hint}</td>${cells}</tr>`;
+        }).join("");
+
+        el("matrixHint").textContent =
+          `${runs.length} 组参数 · 数据集 ${datasetId} · ★ 标记为该列最优（越低越好的指标按最小值取）`;
+
+        renderConclusion(runs, reports);
+      } catch (err) {
+        el("pageError").textContent = err.message;
+        el("pageError").classList.remove("hidden");
+        toast(err.message, "error");
+      }
+    }
+
+    /** 结论不是套话：只陈述能直接从数字里读出来的事实 */
+    function renderConclusion(runs, reports) {
+      const lines = [];
+      const get = (i, k) => reports[i].metrics[k];
+      const cfg = (i) => runs[i].target_config || {};
+
+      if (runs.length === 1) {
+        lines.push(`目前只有 1 组参数（${targetLabel(runs[0])}），再多勾几组参数才能形成对比。`);
+      }
+
+      // top_k 是否影响召回
+      const sameKb = runs.map((r, i) => i).filter((i) => cfg(i).knowledge_base_name === cfg(0).knowledge_base_name);
+      if (sameKb.length > 1) {
+        const recalls = sameKb.map((i) => get(i, "recall_at_3")).filter((v) => typeof v === "number");
+        if (recalls.length > 1) {
+          const maxR = Math.max(...recalls), minR = Math.min(...recalls);
+          if (maxR - minR < 0.01) {
+            lines.push(`同一索引下 top_k 变化时固定口径 Recall@3 稳定在 ${maxR.toFixed(2)}，说明召回瓶颈不在 K，而在切分与向量化本身。`);
+          } else {
+            lines.push(`top_k 提升带来 Recall@3 变化：${minR.toFixed(2)} → ${maxR.toFixed(2)}，说明增大 K 确实补回了漏召回的片段。`);
+          }
+        }
+        const precisions = sameKb.map((i) => get(i, "precision_at_k")).filter((v) => typeof v === "number");
+        if (precisions.length > 1) {
+          const maxP = Math.max(...precisions), minP = Math.min(...precisions);
+          if (maxP - minP > 0.01) {
+            lines.push(`Precision@K 从 ${maxP.toFixed(2)} 降到 ${minP.toFixed(2)}：K 越大，塞进上下文的无用片段越多，成本换来的增量有限。`);
+          }
+        }
+      }
+
+      // 拒答能力
+      const rejection = reports.map((rep) => rep.metrics.rejection_rate).filter((v) => typeof v === "number");
+      if (rejection.length) {
+        const minRej = Math.min(...rejection);
+        if (minRej < 0.6) {
+          lines.push(`拒答率最低只有 ${minRej.toFixed(2)}：问知识库里没有的内容时，系统多数情况下仍在编答案，这是上线前必须处理的风险点。`);
+        }
+      }
+
+      el("conclusionBody").innerHTML = lines.length
+        ? `<ul>${lines.map((l) => `<li>${esc(l)}</li>`).join("")}</ul>`
+        : `<p class="muted">数据量还不足以形成结论。</p>`;
+    }
+
+    el("refreshBtn").addEventListener("click", loadMatrix);
+    el("datasetSelect").addEventListener("change", loadMatrix);
+
+    (async () => {
+      try {
+        const items = await loadDatasets();
+        const target = items.find((d) => d.name === "tracerag_golden") || items[0];
+        if (target) el("datasetSelect").value = target.id;
+        await loadMatrix();
+      } catch (err) {
+        el("pageError").textContent = err.message;
+        el("pageError").classList.remove("hidden");
+      }
+    })();
+  </script>
+</body>
+</html>
