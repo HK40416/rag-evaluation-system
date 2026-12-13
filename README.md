@@ -2,7 +2,7 @@
 
 > AI Application Quality Evaluation System for RAG
 
-一套跑在自己项目上的 RAG 质量评测。上游是 [caixinshu/ai-eval-platform](https://github.com/caixinshu/ai-eval-platform)，我把它改造成能评测自建知识库问答系统（TraceRAG）的形态，并把跑出来的实验记录一起留在仓库里 —— 打开 `data/eval_platform.db` 就能看到五组参数实验的原始数据，不用信我嘴上的数字。
+一套跑在自己项目上的 RAG 质量评测。能评测自建知识库问答系统（TraceRAG）的形态，并把跑出来的实验记录一起留在仓库里 —— 打开 `data/eval_platform.db` 就能看到五组参数实验的原始数据，不用信我嘴上的数字。
 
 评测体系、执行引擎、门禁、灰度、监控、成本这些能力来自上游，我没有删改核心逻辑；这个仓库的价值在于**换了一个真实的被测目标**，并且把参数实验、缓存键修复、精简部署这些工程问题解决掉、留下证据。二次开发部分见「我在这个 fork 上做的事」一节，不声称自研。
 
@@ -233,8 +233,6 @@ docs/           架构、手册、指标词典、方法论与每日设计记录
 tests/          pytest 用例
 ```
 
-## 我在这个 fork 上做的事
-
 - **新增 `adapters/tracerag_client.py`**：把 TraceRAG 的 SSE 问答封成平台约定的 `qa_func` 契约，解析 `出处 [1] [file](url)` 这种引用格式；拿不到相似度分数，检索指标退化成正文匹配。
 - **重做缓存键 `build_cache_tag`**：上游只哈希「问题 + Prompt 版本」，不同 top_k 会命中同一份缓存，四组参数跑出来一模一样。现在把 target、知识库版本、top_k、chunk_size、索引版本一起进标签。
 - **新增参数对比页 `frontend/pages/sweep.html`**：一次建多组 run，结果并排看。
@@ -286,4 +284,3 @@ tests/          pytest 用例
 - SQLite 单机存储，没做并发写入设计；多人同时建 run 会排队。
 - 没有账号体系，靠「后端只读」兜底，不靠前端藏按钮。
 
-上游仓库：<https://github.com/caixinshu/ai-eval-platform>
