@@ -1,4 +1,6 @@
-# TraceRAG 评测工作台
+# RAG Evaluation System
+
+> AI Application Quality Evaluation System for RAG
 
 一套跑在自己项目上的 RAG 质量评测。上游是 [caixinshu/ai-eval-platform](https://github.com/caixinshu/ai-eval-platform)，我把它改造成能评测自建知识库问答系统（TraceRAG）的形态，并把跑出来的实验记录一起留在仓库里 —— 打开 `data/eval_platform.db` 就能看到五组参数实验的原始数据，不用信我嘴上的数字。
 
